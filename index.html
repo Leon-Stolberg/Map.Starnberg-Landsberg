@@ -6,21 +6,10 @@
 <title>Interaktive Karte</title>
 <style>
   body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;
-       background:none;color:#1d2430;font-family:Georgia,serif;padding:28px 16px 40px}
+       background:#f7f5ef;color:#1d2430;font-family:Georgia,serif;padding:28px 16px 40px}
   h1{font-size:clamp(1.3rem,3vw,1.9rem);font-weight:normal;margin:0 0 22px;text-align:center}
-  .karte{width:min(1100px,100%);position:relative}
-  .scroller{overflow:auto;max-height:82vh}
-  svg{display:block;overflow:visible;margin:0 auto}
-  .zoomctl{position:absolute;top:10px;right:10px;z-index:5;display:flex;flex-direction:column;gap:6px}
-  .zoomctl button{width:38px;height:38px;font-size:1.25rem;font-family:inherit;cursor:pointer;
-       border:1px solid #1d2430;border-radius:3px;background:#fff;color:#1d2430}
-  .zoomctl button:hover{background:#1d2430;color:#f7f5ef}
-  .pngbtn{margin-top:16px;font-family:Arial,sans-serif;font-size:.85rem;padding:8px 16px;
-          border:1px solid #1d2430;border-radius:3px;background:transparent;color:#1d2430;cursor:pointer}
-  .pngbtn:hover{background:#1d2430;color:#f7f5ef}
-  .pngbtn:disabled{opacity:.5;cursor:default}
-  .btnrow{display:flex;gap:10px;margin-top:16px}
-  .btnrow .pngbtn{margin-top:0}
+  .karte{width:min(1100px,100%)}
+  svg{width:100%;height:auto;display:block;overflow:visible}
   .gem{cursor:default;transition:filter .18s ease}
   .gem.linked{cursor:pointer}
   .gem:hover,.gem:focus-visible{filter:brightness(1.12) drop-shadow(0 2px 6px rgba(20,24,31,.3));outline:none}
@@ -34,10 +23,9 @@
 </style>
 </head>
 <body>
-<div class="karte" id="karte">
 
-<div class="scroller" id="scroller">
-<svg id="svg" viewBox="0 0 1825 1612" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interaktive Karte">
+<div class="karte">
+<svg viewBox="0 0 1825 1612" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interaktive Karte">
 <path class="gem" fill-rule="evenodd" fill="#ffed00" stroke="#14181f" stroke-width="2.7" data-i="0" d="M426,20 480,23 494,30 503,39 507,56 505,68 524,77 527,80 527,85 537,94 537,111 541,119 538,141 566,166 574,170 574,179 569,188 569,207 563,212 562,219 549,230 549,244 552,256 556,263 556,283 546,287 546,295 542,301 526,299 504,316 479,318 479,304 488,300 490,297 489,288 469,251 469,245 477,233 479,224 476,222 468,224 457,213 444,207 436,201 391,198 391,170 405,130 424,24 426,21Z"/>
 <path class="gem" fill-rule="evenodd" fill="#ffed00" stroke="#14181f" stroke-width="2.7" data-i="1" d="M625,124 644,124 657,132 676,138 689,148 706,148 717,161 739,161 757,172 766,185 762,199 768,203 768,207 762,231 752,243 740,251 729,251 722,241 714,241 706,248 692,255 675,255 670,259 674,265 672,274 677,277 680,284 690,296 703,282 710,286 714,297 714,314 704,327 695,334 688,332 674,332 665,320 667,306 652,293 649,293 643,297 630,276 625,271 619,271 610,266 606,266 598,274 583,279 576,284 575,302 573,302 556,285 557,263 553,256 550,244 550,230 563,219 564,212 570,207 570,188 575,179 575,170 582,161 587,159 587,149 599,144 599,137 602,131 624,125Z"/>
 <path class="gem" fill-rule="evenodd" fill="#ffed00" stroke="#14181f" stroke-width="2.7" data-i="2" d="M360,198 370,199 379,210 386,205 390,199 436,202 444,208 457,214 468,225 475,223 478,224 476,233 468,245 468,251 489,292 488,299 483,300 478,304 478,319 468,321 463,326 462,342 452,352 441,353 414,371 412,376 414,397 399,415 382,425 383,428 392,430 395,433 395,440 400,444 400,447 396,451 386,454 364,453 358,447 355,424 342,414 338,415 330,422 326,446 320,459 311,439 310,402 325,389 325,379 339,365 346,340 348,312 344,296 340,289 336,288 336,285 344,275 347,249 356,234 350,213 359,199Z"/>
@@ -88,10 +76,6 @@
 <text x="329.1" y="792.2" text-anchor="middle" dominant-baseline="middle" font-size="40" font-family="Georgia,serif" fill="#14181f" pointer-events="none">Landsberg</text>
 <text x="1527.7" y="878" text-anchor="middle" dominant-baseline="middle" font-size="40" font-family="Georgia,serif" fill="#ffffff" pointer-events="none">Starnberg</text>
 </svg>
-</div>
-</div>
-<div class="btnrow">
-
 </div>
 <div id="tip"></div>
 <script>
@@ -286,65 +270,6 @@ const REGIONEN = [
  }
 ];
 const tip = document.getElementById('tip');
-
-/* Statisches SVG (ohne Hover/Zoom) für PNG- & SVG-Export */
-function baueStatischesSvgMarkup(){
-  const klon = svgEl.cloneNode(true);
-  klon.removeAttribute('style');
-  klon.setAttribute('width', 1825); klon.setAttribute('height', 1612);
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1825 1612" width="1825" height="1612">' +
-    klon.innerHTML + '</svg>';
-}
-
-/* PNG-Export: statisches SVG rastern */
-document.getElementById('pngExport').addEventListener('click', () => {
-  const btn = document.getElementById('pngExport'), zuvor = btn.textContent;
-  btn.disabled = true; btn.textContent = 'Erzeuge PNG …';
-  const svgMarkup = baueStatischesSvgMarkup();
-  const url = URL.createObjectURL(new Blob([svgMarkup], {type:'image/svg+xml;charset=utf-8'}));
-  const img = new Image();
-  img.onload = () => {
-    const skala = 2;
-    const cv = document.createElement('canvas');
-    cv.width = 1825 * skala; cv.height = 1612 * skala;
-    const ctx = cv.getContext('2d');
-    // Hintergrund bewusst transparent gelassen
-    ctx.drawImage(img, 0, 0, cv.width, cv.height);
-    URL.revokeObjectURL(url);
-    cv.toBlob(blob => {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = "interaktive-karte" + '.png';
-      a.click();
-      btn.disabled = false; btn.textContent = zuvor;
-    }, 'image/png');
-  };
-  img.onerror = () => { btn.disabled = false; btn.textContent = zuvor; alert('PNG-Export fehlgeschlagen.'); };
-  img.src = url;
-});
-
-/* SVG-Export: statisches SVG direkt als Datei speichern */
-document.getElementById('svgExport').addEventListener('click', () => {
-  const svgMarkup = baueStatischesSvgMarkup();
-  const blob = new Blob([svgMarkup], {type:'image/svg+xml;charset=utf-8'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = "interaktive-karte" + '.svg';
-  a.click();
-});
-
-/* Zoom */
-let zoom = 1;
-const svgEl = document.getElementById('svg');
-function wendeZoomAn(){
-  const basis = document.getElementById('karte').clientWidth;
-  svgEl.style.width = Math.round(basis * zoom) + 'px';
-  svgEl.style.height = 'auto';
-}
-document.getElementById('zplus').addEventListener('click', () => { zoom = Math.min(8, zoom*1.25); wendeZoomAn(); });
-document.getElementById('zminus').addEventListener('click', () => { zoom = Math.max(0.25, zoom/1.25); wendeZoomAn(); });
-window.addEventListener('resize', wendeZoomAn);
-wendeZoomAn();
 
 document.querySelectorAll('.gem').forEach(p => {
   const g = REGIONEN[+p.dataset.i];
